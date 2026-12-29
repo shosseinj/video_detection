@@ -1,31 +1,14 @@
-# Video Object Detection and Segmentation
+# Person segmentation across video frames
 
-This repository contains experiments on combining object detection with image and video segmentation for temporally consistent foreground extraction.
+[main.py](main.py) uses a YOLOv8 detection box as a prompt for Segment Anything. A video predictor propagates the mask through later frames. This avoids starting from a fresh detection on every frame, but an inaccurate initial box can affect the rest of the sequence.
 
-## Pipeline
+## Inspecting the pipeline
 
-The main prototype combines:
+1. **Detection** · `detect_objects` provides the boxes for a frame.
+2. **Segmentation** · `segment_objects` generates masks from those boxes.
+3. **Output** · `clean_person_mask` refines the foreground mask before OpenCV writes the result.
 
-- **YOLOv8** for object detection;
-- **Segment Anything (SAM)** for mask initialization from detected bounding boxes;
-- a **SAM2-style video predictor** for propagating object masks across subsequent frames;
-- **OpenCV** for frame extraction, mask processing, visualization, and video writing.
-
-A typical sequence is:
-
-```text
-video frame
-  -> YOLO object detection
-  -> bounding-box prompt
-  -> SAM mask initialization
-  -> SAM2 temporal propagation
-  -> mask cleanup
-  -> foreground/background video output
-```
-
-## Research Motivation
-
-The project explores how a detector can provide automatic prompts to a segmentation model and how the resulting object state can be propagated through a video without rerunning full detection/segmentation initialization on every frame.
+To check temporal consistency, compare the first mask with the mask just after an occlusion. Inspect initial detection and propagation separately.
 
 ## Implementation Notes
 
@@ -43,10 +26,6 @@ The `sam2_train/` tree contains code from Meta's [Segment Anything 2](https://gi
 
 Research prototype. The code emphasizes experimentation with detector-guided temporal segmentation rather than a packaged end-user application.
 
-
-## Goal
-
-The project tests a detector-guided video segmentation workflow: detect a target, convert its box into a segmentation prompt, and propagate the resulting mask through later frames.
 
 ## Installation
 
